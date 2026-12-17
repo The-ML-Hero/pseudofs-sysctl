@@ -14,27 +14,42 @@
 #include <fs/pseudofs/pseudofs.h>
 
 static int
-sysctlfs_init(PFS_INIT_ARGS)
+sysctlfs_build(struct sysctl_oid_list *list, struct pfs_node *parent)
 {
 	struct sysctl_oid *oidp;
 	struct pfs_node *dir;
 	int error;
 
-	sysctl_wlock();
 	error = 0;
-	SYSCTL_FOREACH(oidp, &sysctl__children) {
+	SYSCTL_FOREACH(oidp, list) {
 		if ((oidp->oid_kind & CTLTYPE) != CTLTYPE_NODE)
 			continue;
-		error = pfs_create_dir(pi->pi_root, &dir, oidp->oid_name,
+		if (list == &sysctl__children && oidp->oid_number == CTL_SYSCTL)
+			continue;
+
+		error = pfs_create_dir(parent, &dir, oidp->oid_name,
 		    NULL, NULL, NULL, 0);
-		if ( error != 0 ) {
-			break;
-		}
+		if (error != 0)
+			return (error);
+
+		error = sysctlfs_build(SYSCTL_CHILDREN(oidp), dir);
+		if (error != 0)
+			return (error);
 	}
-	sysctl_wunlock();
 	return (error);
 }
 
+static int
+sysctlfs_init(PFS_INIT_ARGS)
+{
+	int error;
+
+	sysctl_wlock();
+	error = sysctlfs_build(&sysctl__children, pi->pi_root);
+	sysctl_wunlock();
+
+	return (error);
+}
 static int
 sysctlfs_uninit(PFS_INIT_ARGS)
 {
