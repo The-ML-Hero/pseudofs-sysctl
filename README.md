@@ -30,8 +30,8 @@ umount /mnt && kldunload sysctlfs
 
 When the module loads, its init function takes `sysctl_wlock()` and walks
 `sysctl__children` with `SYSCTL_FOREACH`. It creates a pseudofs directory for
-each `CTLTYPE_NODE` and recurses into `SYSCTL_CHILDREN()`.The top level `sysctl` node is skipped. If any directory can't be created, the walk
-stops, the lock is released and the module fails to load.
+each `CTLTYPE_NODE` and recurses into `SYSCTL_CHILDREN()`. The top level `sysctl` node is skipped. 
+If any directory can't be created, the walk stops, the lock is released and the module fails to load.
 
 ## Known limitations
 
