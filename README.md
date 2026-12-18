@@ -1,7 +1,7 @@
 # sysctlfs
 
 A pseudofs(9) filesystem for FreeBSD that mirrors the sysctl(9) tree as
-directories and, eventually (in the future), files.
+directories and, eventually, files.
 
 The goal is to make kernel state browsable with ordinary tools such as `ls`,
 `cd` and `cat`. This is a prototype for the FreeBSD GSoC idea "sysctlfs"
